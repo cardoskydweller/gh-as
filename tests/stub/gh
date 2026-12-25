@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Fake gh for the gh-as tests: records its arguments, makes no network call, writes nothing on GitHub.
+# `repo create <owner>/<repo>` makes a local bare repo under $GH_REMOTES, which stands in for the new GitHub repo.
+echo "$*" >> "${GH_LOG:-/dev/null}"
+case "$1 ${2:-}" in
+  "auth token")
+    [ "$3" = "-u" ] && [ "$4" = "$GH_STUB_LOGIN" ] && { echo "stub-token-not-real"; exit 0; }
+    exit 1 ;;
+  "auth status")
+    # The lines that gh 2.103.3 prints for two accounts, with made-up logins.
+    echo "github.com"
+    echo "  ✓ Logged in to github.com account $GH_STUB_LOGIN (keyring)"
+    echo "  - Active account: false"
+    echo "  ✓ Logged in to github.com account other-example (keyring)" >&2
+    echo "  - Active account: true" >&2
+    exit "${GH_STUB_STATUS_RC:-0}" ;;
+  "auth git-credential")
+    # git's protocol: the request on stdin, the answer on stdout.
+    sed 's/^/request: /' >> "${GH_LOG:-/dev/null}"
+    printf 'protocol=https\nhost=github.com\nusername=%s\npassword=%s\n' "$GH_STUB_LOGIN" "$GH_TOKEN"
+    exit 0 ;;
+  "repo create")
+    [ "${GH_PROMPT_DISABLED:-}" = 1 ] || { echo "stub gh: this could stop for a prompt" >&2; exit 1; }
+    [ -n "${GH_STUB_FAIL:-}" ] && { echo "stub gh: GraphQL: Name already exists on this account" >&2; exit 1; }
+    git init --bare -q "$GH_REMOTES/$3.git"; exit 0 ;;
+  "api user")
+    [ "$GH_TOKEN" = "stub-token-not-real" ] && [ "$GITHUB_TOKEN" = "$GH_TOKEN" ] && echo "$GH_STUB_LOGIN"; exit 0 ;;
+  "api not-found")
+    echo '{"message":"Not Found","status":"404"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;
+  "repo view")
+    echo "GraphQL: Could not resolve to a Repository with the name '$3'. (repository)" >&2; exit 1 ;;
+  "api forbidden")
+    echo "gh: Must have admin rights to Repository. (HTTP 403)" >&2; exit 1 ;;
+  "api warns")
+    echo "a warning that names HTTP 404" >&2; exit 0 ;;
+esac
+echo "stub gh: unexpected call: $*" >&2
+exit 1

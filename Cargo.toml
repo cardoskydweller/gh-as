@@ -1,0 +1,24 @@
+[package]
+name = "gh-as"
+version = "0.4.0"
+edition = "2024"
+description = "Run one command as a named GitHub account, without a change of gh's active account"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/cardoskydweller/gh-as"
+
+[dependencies]
+libc = "0.2"
+toolcrates-escape = { git = "https://github.com/cardoskydweller/toolcrates", tag = "v0.4.0" }
+toolmanifest = { git = "https://github.com/cardoskydweller/toolmanifest", tag = "v0.4.0", default-features = false }
+
+[profile.release]
+strip = true
+
+# What `toolship mirror` publishes to the public repo; every other path (docs/, test/, tests/private_suite.rs) stays in
+# this private workspace. Paths are literal: a new file stays private until it is listed.
+[package.metadata.toolship]
+# Release binaries come from the public repo's release workflow (attested), never from a local build.
+attested = "cardoskydweller/gh-as"
+public = [".github", ".gitignore", "CHANGELOG.md", "Cargo.lock", "Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT",
+  "README.md", "install.sh", "rustfmt.toml", "src", "tests/cli.rs", "tests/fixtures", "tests/setup-new.sh", "tests/stub",
+  "tests/suite.rs"]

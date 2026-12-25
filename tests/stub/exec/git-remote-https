@@ -1,0 +1,11 @@
+#!/bin/sh
+# Stands in for git's https transport in the gh-as tests (the tests put this folder first through GIT_EXEC_PATH).
+# `git ls-remote https://github.com/<owner>/<repo>.git` is answered from the local bare repo $GH_REMOTES/<owner>/<repo>.git;
+# if that repo does not exist, upload-pack fails and so does ls-remote, as for a repo that is not on GitHub.
+url="$2"
+while read -r cmd arg; do
+  case "$cmd" in
+    capabilities) echo connect; echo ;;
+    connect) echo; exec git upload-pack "$GH_REMOTES/${url#https://github.com/}" ;;
+  esac
+done

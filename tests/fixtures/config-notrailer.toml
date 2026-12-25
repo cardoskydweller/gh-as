@@ -1,0 +1,5 @@
+# One account with a name and an email, and no trailer.
+[[accounts]]
+login = "ex-ample"
+name = "Ex Ample"
+email = "ex.ample@example.test"

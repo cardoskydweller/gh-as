@@ -1,0 +1,12 @@
+# Fake accounts for the tests. The second block lists `login` last on purpose.
+[[accounts]]
+login = "other"
+name = "Other Person"
+email = "other@example.test"
+trailer = "Co-Authored-By: Other Model <other@example.test>"
+
+[[accounts]]
+name = "Ex Ample"
+email = "ex.ample@example.test"
+trailer = "Co-Authored-By: Stub Model <noreply@example.test>"
+login = "ex-ample"

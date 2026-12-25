@@ -1,0 +1,5 @@
+[[accounts]]
+login = "ex-ample"
+name = "Ex Ample"
+email = "ex.ample@example.test"
+trailer = "T\x41 no quote inside"

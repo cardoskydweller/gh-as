@@ -1,0 +1,5 @@
+[[accounts]]
+login = "ex-ample"
+name = "Ex Ample"
+email = 'single@example.test'
+trailer = "Co-Authored-By: Stub Model <noreply@example.test>"
